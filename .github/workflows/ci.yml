@@ -1,13 +1,11 @@
 name: CI
 
 on:
-  pull_request:
-    branches: [development, main]
   push:
-    branches: [development, main]
+  pull_request:
 
 jobs:
-  check:
+  ci:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -20,5 +18,12 @@ jobs:
       - run: pip install -r requirements.txt
 
       # No linter or test suite is configured for this project yet.
-      # This is a lightweight sanity check (syntax/import compile), not a test run.
-      - run: python3 -m py_compile maskarr.py
+      # This is a lightweight sanity check (syntax compile, config template), not a test run.
+      - name: Compile check
+        run: python3 -m py_compile maskarr.py
+
+      - name: Config template is valid JSON
+        run: python3 -c "import json; json.load(open('maskarr_config.json'))"
+
+      - name: Docker build
+        run: docker build -t maskarr:ci .
